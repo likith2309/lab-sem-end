@@ -1,0 +1,103 @@
+import React, { useReducer } from "react";
+
+// Initial student list
+const initialStudents = [
+  { id: 1, name: "Rahul", status: "Absent" },
+  { id: 2, name: "Sneha", status: "Absent" },
+  { id: 3, name: "Arjun", status: "Absent" },
+  { id: 4, name: "Priya", status: "Absent" }
+];
+
+// Reducer function
+function attendanceReducer(state, action) {
+  switch (action.type) {
+    case "MARK_PRESENT":
+      return state.map((student) =>
+        student.id === action.id ? { ...student, status: "Present" } : student
+      );
+
+    case "MARK_ABSENT":
+      return state.map((student) =>
+        student.id === action.id ? { ...student, status: "Absent" } : student
+      );
+
+    case "RESET":
+      return state.map((student) => ({ ...student, status: "Absent" }));
+
+    default:
+      return state;
+  }
+}
+
+export default function AttendanceApp() {
+  const [students, dispatch] = useReducer(attendanceReducer, initialStudents);
+
+  return (
+    <div className="p-6 max-w-2xl mx-auto space-y-6">
+      <h1 className="text-2xl font-bold text-center">Classroom Attendance</h1>
+
+      {/* Student List */}
+      <div className="space-y-4">
+        {students.map((student) => (
+          <div
+            key={student.id}
+            className="p-4 border rounded-xl flex justify-between items-center shadow"
+          >
+            <span className="font-medium text-lg">{student.name}</span>
+            <div className="space-x-2">
+              <button
+                className="px-3 py-1 rounded-xl bg-green-500 text-white"
+                onClick={() => dispatch({ type: "MARK_PRESENT", id: student.id })}
+              >
+                Present
+              </button>
+              <button
+                className="px-3 py-1 rounded-xl bg-red-500 text-white"
+                onClick={() => dispatch({ type: "MARK_ABSENT", id: student.id })}
+              >
+                Absent
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Reset Button */}
+      <div className="text-center">
+        <button
+          className="px-4 py-2 rounded-xl bg-gray-700 text-white"
+          onClick={() => dispatch({ type: "RESET" })}
+        >
+          Reset Attendance
+        </button>
+      </div>
+
+      {/* Attendance Table */}
+      <div className="mt-6">
+        <h2 className="text-xl font-semibold mb-2">Final Attendance</h2>
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gray-200">
+              <th className="border p-2">Student</th>
+              <th className="border p-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {students.map((student) => (
+              <tr key={student.id}>
+                <td className="border p-2">{student.name}</td>
+                <td
+                  className={`border p-2 ${
+                    student.status === "Present" ? "text-green-600" : "text-red-600"
+                  }`}
+                >
+                  {student.status}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
